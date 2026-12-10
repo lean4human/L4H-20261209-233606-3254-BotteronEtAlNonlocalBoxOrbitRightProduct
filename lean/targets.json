@@ -24,6 +24,30 @@
           "value": "确定最优括号方式后，只需计算一列连续右乘，就能得到这一接线在指定深度所能达到的最大 CHSH 值，无需枚举随 Catalan 数增长的全部括号方式。"
         }
       },
+      "review": {
+        "boundary_cases": "The inclusive CHSH bound contains SR at equality. At k=2 both sides are the score of P wired to P. The right-power base at k=1 implements the recursion and all comparisons are at k at least two.",
+        "correspondence": {
+          "conclusion": "Every Q in the complete k-orbit has CHSH(Q) at most the winning probability of the left-nested iteration produced by adding P on the right at each step.",
+          "correspondence": "Leaf count translates depth, recursive evaluation translates every permitted parenthesization, and the left-nested tree witnesses that the universal upper bound is attained. The weak inequality therefore expresses the proposed maximum.",
+          "definitions": "The paper’s Eq. (4), Example 2 and Fig. 3, §2.1, and §2.5 supply the reference boxes, wiring, orbit and score. The target uses Fin 2 coordinate tables and full ordered binary trees to express those definitions.",
+          "hypotheses": "Fix W_BS, take any P in the real PR/SR/I convex hull with CHSH(P) at least 3/4, and take any integer k at least two. Lean restricts the natural-number binder by the equivalent guard.",
+          "reviewer": "site-review-IKtPzFaKBPwWD_ncDw2_gAjOpytbDMz2LmF20ioGzpY",
+          "scope": "Conjecture 15 concerns the complete depth-k orbit in the paper’s W_BS case study. The Dyck path rotation is a proposed proof route. Theorem 13 treats the tilted orbit with a distillation hypothesis.",
+          "source_statement": "Conjecture 15, Dyck paths, follows Remark 14 in §2.3 on p. 16 of arXiv:2312.00725v3 and asks whether the successive right product gives the highest CHSH value of the full k-orbit."
+        },
+        "dependencies": "The frozen target imports Mathlib and defines its own boxes, wiring, score, orbit and power. The proposed proof uses the fixed TrureTuring declaration and adapters for trees and recursion.",
+        "domains": "Inputs and outputs are bits and the coordinate tables use real numbers. The initial convex-hull guard ensures that P is a non-signalling probability box. Closure under the chosen deterministic wiring gives that interpretation to its orbit.",
+        "evidence": {
+          "audit_sha256": "8f194993d6c2fe753aac44f5af3307b03c86ae050fbcfc397a9d08884614da83",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d8cf1a224c98ab5a93a339363ed0ceac865828df7400d3756b0c38cebe2600eb"
+        },
+        "nonvacuity": "PR and SR are allowed starting boxes. A full binary left-nested tree exists at every positive leaf count and its evaluation gives the right product in the orbit.",
+        "preparer": "site-publication-cd33c2aa10e0d458f6f2fa1b93b1e0cdd2a49812",
+        "reviewer": "site-review-IKtPzFaKBPwWD_ncDw2_gAjOpytbDMz2LmF20ioGzpY",
+        "source_sha256": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b",
+        "target_digest": "8ed1f86c6851ea895ca34077d86b3dac294ec431e25525e0e96d67927d6dd8f8"
+      },
       "source": {
         "authors": [
           "Pierre Botteron",
@@ -38,7 +62,7 @@
         "revision": "cd33c2aa10e0d458f6f2fa1b93b1e0cdd2a49812",
         "sha256": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "8ed1f86c6851ea895ca34077d86b3dac294ec431e25525e0e96d67927d6dd8f8"
     }
   }
