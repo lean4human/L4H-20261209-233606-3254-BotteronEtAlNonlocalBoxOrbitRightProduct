@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A bipartite binary non-signalling box $B$ gives probabilities $B(a,b\\mid x,y)$ for output bits $a,b$ given input bits $x,y$, with each party's output marginal independent of the other party's input. The Popescu–Rohrlich box $\\mathrm{PR}$ assigns probability $1/2$ to each output pair satisfying $a\\oplus b=xy$ and $0$ to the others. The shared-randomness box $\\mathrm{SR}$ outputs $(0,0)$ or $(1,1)$ with equal probability, and the fully mixed box $\\mathrm{I}$ assigns probability $1/4$ to each output pair.",
+      "id": "binary-boxes",
+      "lean_fragment": "abbrev L4HNonlocalBoxOrbit.Box := Fin 2 → Fin 2 → Fin 2 → Fin 2 → ℝ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A bipartite binary non-signalling box $B$ gives probabilities $B(a,b\\mid x,y)$ for output bits $a,b$ given input bits $x,y$, with each party's output marginal independent of the other party's input. The Popescu–Rohrlich box $\\mathrm{PR}$ assigns probability $1/2$ to each output pair satisfying $a\\oplus b=xy$ and $0$ to the others. The shared-randomness box $\\mathrm{SR}$ outputs $(0,0)$ or $(1,1)$ with equal probability, and the fully mixed box $\\mathrm{I}$ assigns probability $1/4$ to each output pair.",
+      "id": "reference-boxes",
+      "lean_fragment": "noncomputable def L4HNonlocalBoxOrbit.PR : Box :=\n  fun a b x y => if a + b = x * y then 1 / 2 else 0\n\nnoncomputable def L4HNonlocalBoxOrbit.P0 : Box :=\n  fun a b _ _ => if a = 0 ∧ b = 0 then 1 else 0\n\nnoncomputable def L4HNonlocalBoxOrbit.P1 : Box :=\n  fun a b _ _ => if a = 1 ∧ b = 1 then 1 else 0\n\nnoncomputable def L4HNonlocalBoxOrbit.SR : Box := (1 / 2 : ℝ) • (P0 + P1)\n\nnoncomputable def L4HNonlocalBoxOrbit.Ibox : Box := fun _ _ _ _ => 1 / 4",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For the product $A\\boxtimes B$ induced by the Brunner–Skrzypczyk wiring, send $(x,y)$ into $A$ to obtain $(a_1,b_1)$. Send $(xa_1,yb_1)$ into $B$ to obtain $(a_2,b_2)$, and output $(a_1\\oplus a_2,b_1\\oplus b_2)$. Here $\\oplus$ denotes addition modulo $2$ and juxtaposition of bits denotes multiplication. The CHSH winning probability for uniform inputs is",
+      "id": "fixed-wiring",
+      "lean_fragment": "/-- The product induced by the Brunner–Skrzypczyk wiring. -/\nnoncomputable def L4HNonlocalBoxOrbit.boxProd (P Q : Box) : Box :=\n  fun a b x y =>\n    ∑ a1 : Fin 2, ∑ a2 : Fin 2, ∑ b1 : Fin 2, ∑ b2 : Fin 2,\n      P a1 b1 x y * Q a2 b2 (x * a1) (y * b1) *\n        (if a = a1 + a2 then 1 else 0) * (if b = b1 + b2 then 1 else 0)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\operatorname{CHSH}(B)=\\frac14\\sum_{\\substack{a,b,x,y\\in\\{0,1\\}\\\\ a\\oplus b=xy}}B(a,b\\mid x,y).\n$$",
+      "id": "chsh-score",
+      "lean_fragment": "noncomputable def L4HNonlocalBoxOrbit.chsh (P : Box) : ℝ :=\n  (1 / 4) * ∑ a : Fin 2, ∑ b : Fin 2, ∑ x : Fin 2,\n    ∑ y : Fin 2 with a + b = x * y, P a b x y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take $P\\in\\widetilde{\\mathcal A}=\\{B\\in\\operatorname{conv}\\{\\mathrm{PR},\\mathrm{SR},\\mathrm{I}\\}:\\operatorname{CHSH}(B)\\ge 3/4\\}$ and an integer $k\\ge 2$. Use the Brunner–Skrzypczyk wiring $W_{\\mathrm{BS}}$ at every product.",
+      "id": "starting-domain-and-depth",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ P : L4HNonlocalBoxOrbit.Box,\n    P ∈ convexHull ℝ {L4HNonlocalBoxOrbit.PR, L4HNonlocalBoxOrbit.SR, L4HNonlocalBoxOrbit.Ibox} →\n    3 / 4 ≤ L4HNonlocalBoxOrbit.chsh P → ∀ k : ℕ, 2 ≤ k →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $P\\in\\operatorname{conv}\\{\\mathrm{PR},\\mathrm{SR},\\mathrm{I}\\}$ with $\\operatorname{CHSH}(P)\\ge 3/4$ and every integer $k\\ge 2$, let $\\operatorname{Orbit}^{(k)}(P)$ consist of all products given by full binary parenthesizations of $k$ copies of $P$. Define $P^{\\boxtimes 1}=P$ and $P^{\\boxtimes(j+1)}=P^{\\boxtimes j}\\boxtimes P$ for $j\\ge1$. This left-nested product belongs to the orbit by construction. Does it achieve the maximum CHSH value in that orbit? Equivalently, does the following inequality always hold?",
+      "id": "full-orbit",
+      "lean_fragment": "inductive L4HNonlocalBoxOrbit.Paren where\n  | leaf\n  | node (l r : Paren)\n\ndef L4HNonlocalBoxOrbit.Paren.size : Paren → ℕ\n  | .leaf => 1\n  | .node l r => l.size + r.size\n\nnoncomputable def L4HNonlocalBoxOrbit.eval (P : Box) : Paren → Box\n  | .leaf => P\n  | .node l r => boxProd (eval P l) (eval P r)\n\ndef L4HNonlocalBoxOrbit.orbit (k : ℕ) (P : Box) : Set Box :=\n  {Q | ∃ t : Paren, t.size = k ∧ Q = eval P t}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $P\\in\\operatorname{conv}\\{\\mathrm{PR},\\mathrm{SR},\\mathrm{I}\\}$ with $\\operatorname{CHSH}(P)\\ge 3/4$ and every integer $k\\ge 2$, let $\\operatorname{Orbit}^{(k)}(P)$ consist of all products given by full binary parenthesizations of $k$ copies of $P$. Define $P^{\\boxtimes 1}=P$ and $P^{\\boxtimes(j+1)}=P^{\\boxtimes j}\\boxtimes P$ for $j\\ge1$. This left-nested product belongs to the orbit by construction. Does it achieve the maximum CHSH value in that orbit? Equivalently, does the following inequality always hold?",
+      "id": "iterated-right-product",
+      "lean_fragment": "/-- At each step a fresh copy of P is multiplied on the right. -/\nnoncomputable def L4HNonlocalBoxOrbit.rightPow (P : Box) : ℕ → Box\n  | 0 => P\n  | 1 => P\n  | k + 2 => boxProd (rightPow P (k + 1)) P",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\operatorname{CHSH}(Q)\\le \\operatorname{CHSH}(P^{\\boxtimes k})\n\\qquad\\text{for every }Q\\in\\operatorname{Orbit}^{(k)}(P).\n$$",
+      "id": "full-orbit-maximum",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ P : L4HNonlocalBoxOrbit.Box,\n    P ∈ convexHull ℝ {L4HNonlocalBoxOrbit.PR, L4HNonlocalBoxOrbit.SR, L4HNonlocalBoxOrbit.Ibox} →\n    3 / 4 ≤ L4HNonlocalBoxOrbit.chsh P → ∀ k : ℕ, 2 ≤ k →\n    ∀ Q ∈ L4HNonlocalBoxOrbit.orbit k P,\n      L4HNonlocalBoxOrbit.chsh Q ≤ L4HNonlocalBoxOrbit.chsh (L4HNonlocalBoxOrbit.rightPow P k)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-cd33c2aa10e0d458f6f2fa1b93b1e0cdd2a49812",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean proposition encodes the literal wiring on real-valued binary tables, the complete orbit via its binary trees, and the universal upper bound whose right-hand side is achieved in the orbit.",
+      "credit": "Pierre Botteron, Anne Broadbent, Reda Chhaibi, Ion Nechita and Clément Pellegrini posed Conjecture 15 in arXiv:2312.00725v3. Their Theorem 13 proves the tilted-orbit result under its distillation hypothesis. TrureTuring proves the full-orbit result in NonlocalBoxOrbitRightProduct.result at b253d330cf4d798996da941c53ba792e34f46e40.",
+      "motivation": "At a fixed depth the family of binary parenthesizations grows with a Catalan number. A maximizing right product lets one determine the optimal CHSH score by evaluating a single recursive sequence.",
+      "statement": "A bipartite binary non-signalling box $B$ gives probabilities $B(a,b\\mid x,y)$ for output bits $a,b$ given input bits $x,y$, with each party's output marginal independent of the other party's input. The Popescu–Rohrlich box $\\mathrm{PR}$ assigns probability $1/2$ to each output pair satisfying $a\\oplus b=xy$ and $0$ to the others. The shared-randomness box $\\mathrm{SR}$ outputs $(0,0)$ or $(1,1)$ with equal probability, and the fully mixed box $\\mathrm{I}$ assigns probability $1/4$ to each output pair.\n\nFor the product $A\\boxtimes B$ induced by the Brunner–Skrzypczyk wiring, send $(x,y)$ into $A$ to obtain $(a_1,b_1)$. Send $(xa_1,yb_1)$ into $B$ to obtain $(a_2,b_2)$, and output $(a_1\\oplus a_2,b_1\\oplus b_2)$. Here $\\oplus$ denotes addition modulo $2$ and juxtaposition of bits denotes multiplication. The CHSH winning probability for uniform inputs is\n\n$$\n\\operatorname{CHSH}(B)=\\frac14\\sum_{\\substack{a,b,x,y\\in\\{0,1\\}\\\\ a\\oplus b=xy}}B(a,b\\mid x,y).\n$$\n\nFor every $P\\in\\operatorname{conv}\\{\\mathrm{PR},\\mathrm{SR},\\mathrm{I}\\}$ with $\\operatorname{CHSH}(P)\\ge 3/4$ and every integer $k\\ge 2$, let $\\operatorname{Orbit}^{(k)}(P)$ consist of all products given by full binary parenthesizations of $k$ copies of $P$. Define $P^{\\boxtimes 1}=P$ and $P^{\\boxtimes(j+1)}=P^{\\boxtimes j}\\boxtimes P$ for $j\\ge1$. This left-nested product belongs to the orbit by construction. Does it achieve the maximum CHSH value in that orbit? Equivalently, does the following inequality always hold?\n\n$$\n\\operatorname{CHSH}(Q)\\le \\operatorname{CHSH}(P^{\\boxtimes k})\n\\qquad\\text{for every }Q\\in\\operatorname{Orbit}^{(k)}(P).\n$$",
+      "title": "Botteron et al. Conjecture 15 on CHSH maximization by right multiplication in a nonlocal-box orbit"
+    },
+    "zh": {
+      "contribution": "冻结 Lean 命题用二元实数表写出固定接线，以完全二叉树表示完整轨道，并断言连续右乘的 CHSH 值是整个轨道可达到的上界。",
+      "credit": "Pierre Botteron、Anne Broadbent、Reda Chhaibi、Ion Nechita 与 Clément Pellegrini 在 arXiv:2312.00725v3 提出猜想 15。其定理 13 在蒸馏假设下证明倾斜轨道的结论。TrureTuring 在固定提交 b253d330cf4d798996da941c53ba792e34f46e40 的 NonlocalBoxOrbitRightProduct.result 给出完整轨道的证明。",
+      "motivation": "固定乘积深度时，完全二叉加括号方式的数目按 Catalan 数增长。若连续右乘达到最大值，就可沿一列递归乘积得到该接线的最优 CHSH 值。",
+      "statement": "二方二元无信号盒 $B$ 用 $B(a,b\\mid x,y)$ 表示输入比特为 $x,y$ 时输出比特为 $a,b$ 的条件概率。每一方输出的边缘分布与另一方的输入无关。Popescu–Rohrlich 盒 $\\mathrm{PR}$ 对每个满足 $a\\oplus b=xy$ 的输出对赋予概率 $1/2$，其余为 $0$。共享随机性盒 $\\mathrm{SR}$ 等概率输出 $(0,0)$ 和 $(1,1)$，全混合盒 $\\mathrm{I}$ 对每个输出对赋予概率 $1/4$。\n\n在 Brunner–Skrzypczyk 接线所定义的乘积 $A\\boxtimes B$ 中，先将 $(x,y)$ 输入 $A$ 得到 $(a_1,b_1)$，再将 $(xa_1,yb_1)$ 输入 $B$ 得到 $(a_2,b_2)$，最终输出 $(a_1\\oplus a_2,b_1\\oplus b_2)$。其中 $\\oplus$ 表示模 $2$ 加法，两个比特并写表示乘法。均匀输入下的 CHSH 获胜概率为\n\n$$\n\\operatorname{CHSH}(B)=\\frac14\\sum_{\\substack{a,b,x,y\\in\\{0,1\\}\\\\ a\\oplus b=xy}}B(a,b\\mid x,y).\n$$\n\n对任意满足 $P\\in\\operatorname{conv}\\{\\mathrm{PR},\\mathrm{SR},\\mathrm{I}\\}$ 且 $\\operatorname{CHSH}(P)\\ge 3/4$ 的盒 $P$，以及任意整数 $k\\ge 2$，令 $\\operatorname{Orbit}^{(k)}(P)$ 为 $k$ 个 $P$ 的所有完全二叉加括号方式所得的乘积集合。定义 $P^{\\boxtimes 1}=P$，并对 $j\\ge1$ 令 $P^{\\boxtimes(j+1)}=P^{\\boxtimes j}\\boxtimes P$。这个括号向左嵌套的右乘积由构造即属于该轨道。它是否在轨道上达到最大的 CHSH 值？等价地，下式是否恒成立？\n\n$$\n\\forall Q\\in\\operatorname{Orbit}^{(k)}(P),\\qquad\n\\operatorname{CHSH}(Q)\\le \\operatorname{CHSH}(P^{\\boxtimes k}).\n$$",
+      "title": "Botteron 等人关于非局域盒轨道中右乘使 CHSH 值最大的猜想 15"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-233606-3254-BotteronEtAlNonlocalBoxOrbitRightProduct",
+  "review_scope": {
+    "boundary_cases": "The inclusive CHSH bound contains SR at equality. At k=2 both sides are the score of P wired to P. The right-power base at k=1 implements the recursion and all comparisons are at k at least two.",
+    "correspondence": {
+      "conclusion": "Every Q in the complete k-orbit has CHSH(Q) at most the winning probability of the left-nested iteration produced by adding P on the right at each step.",
+      "correspondence": "Leaf count translates depth, recursive evaluation translates every permitted parenthesization, and the left-nested tree witnesses that the universal upper bound is attained. The weak inequality therefore expresses the proposed maximum.",
+      "definitions": "The paper’s Eq. (4), Example 2 and Fig. 3, §2.1, and §2.5 supply the reference boxes, wiring, orbit and score. The target uses Fin 2 coordinate tables and full ordered binary trees to express those definitions.",
+      "hypotheses": "Fix W_BS, take any P in the real PR/SR/I convex hull with CHSH(P) at least 3/4, and take any integer k at least two. Lean restricts the natural-number binder by the equivalent guard.",
+      "reviewer": "site-review-IKtPzFaKBPwWD_ncDw2_gAjOpytbDMz2LmF20ioGzpY",
+      "scope": "Conjecture 15 concerns the complete depth-k orbit in the paper’s W_BS case study. The Dyck path rotation is a proposed proof route. Theorem 13 treats the tilted orbit with a distillation hypothesis.",
+      "source_statement": "Conjecture 15, Dyck paths, follows Remark 14 in §2.3 on p. 16 of arXiv:2312.00725v3 and asks whether the successive right product gives the highest CHSH value of the full k-orbit."
+    },
+    "dependencies": "The frozen target imports Mathlib and defines its own boxes, wiring, score, orbit and power. The proposed proof uses the fixed TrureTuring declaration and adapters for trees and recursion.",
+    "domains": "Inputs and outputs are bits and the coordinate tables use real numbers. The initial convex-hull guard ensures that P is a non-signalling probability box. Closure under the chosen deterministic wiring gives that interpretation to its orbit.",
+    "nonvacuity": "PR and SR are allowed starting boxes. A full binary left-nested tree exists at every positive leaf count and its evaluation gives the right product in the orbit.",
+    "preparer": "site-publication-cd33c2aa10e0d458f6f2fa1b93b1e0cdd2a49812",
+    "reviewer": "site-review-IKtPzFaKBPwWD_ncDw2_gAjOpytbDMz2LmF20ioGzpY",
+    "source_sha256": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b",
+    "target_digest": "8ed1f86c6851ea895ca34077d86b3dac294ec431e25525e0e96d67927d6dd8f8"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Pierre Botteron",
+      "Anne Broadbent",
+      "Reda Chhaibi",
+      "Ion Nechita",
+      "Clément Pellegrini"
+    ],
+    "locator": "Conjecture 15 (Dyck paths), §2.3, printed and PDF p. 16, immediately after Remark 14.",
+    "path": "README.md",
+    "prior_credit": "Botteron, Broadbent, Chhaibi, Nechita, and Pellegrini proved tilted-orbit maximality under a distillation hypothesis in Theorem 13 and posed full-orbit maximality in Conjecture 15. TrureTuring subsequently proved the full-orbit bound in D5.S3.Quantum.Entanglement.NonlocalBoxOrbitRightProduct.result at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+    "revision": "cd33c2aa10e0d458f6f2fa1b93b1e0cdd2a49812",
+    "sha256": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b"
+  },
+  "source_digest": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b",
+  "sources": {
+    "README.md": {
+      "sha256": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\nabbrev L4HNonlocalBoxOrbit.Box := Fin 2 → Fin 2 → Fin 2 → Fin 2 → ℝ\n\nopen L4HNonlocalBoxOrbit\n\nnoncomputable def L4HNonlocalBoxOrbit.PR : Box :=\n  fun a b x y => if a + b = x * y then 1 / 2 else 0\n\nnoncomputable def L4HNonlocalBoxOrbit.P0 : Box :=\n  fun a b _ _ => if a = 0 ∧ b = 0 then 1 else 0\n\nnoncomputable def L4HNonlocalBoxOrbit.P1 : Box :=\n  fun a b _ _ => if a = 1 ∧ b = 1 then 1 else 0\n\nnoncomputable def L4HNonlocalBoxOrbit.SR : Box := (1 / 2 : ℝ) • (P0 + P1)\n\nnoncomputable def L4HNonlocalBoxOrbit.Ibox : Box := fun _ _ _ _ => 1 / 4\n\n/-- The product induced by the Brunner–Skrzypczyk wiring. -/\nnoncomputable def L4HNonlocalBoxOrbit.boxProd (P Q : Box) : Box :=\n  fun a b x y =>\n    ∑ a1 : Fin 2, ∑ a2 : Fin 2, ∑ b1 : Fin 2, ∑ b2 : Fin 2,\n      P a1 b1 x y * Q a2 b2 (x * a1) (y * b1) *\n        (if a = a1 + a2 then 1 else 0) * (if b = b1 + b2 then 1 else 0)\n\nnoncomputable def L4HNonlocalBoxOrbit.chsh (P : Box) : ℝ :=\n  (1 / 4) * ∑ a : Fin 2, ∑ b : Fin 2, ∑ x : Fin 2,\n    ∑ y : Fin 2 with a + b = x * y, P a b x y\n\ninductive L4HNonlocalBoxOrbit.Paren where\n  | leaf\n  | node (l r : Paren)\n\ndef L4HNonlocalBoxOrbit.Paren.size : Paren → ℕ\n  | .leaf => 1\n  | .node l r => l.size + r.size\n\nnoncomputable def L4HNonlocalBoxOrbit.eval (P : Box) : Paren → Box\n  | .leaf => P\n  | .node l r => boxProd (eval P l) (eval P r)\n\ndef L4HNonlocalBoxOrbit.orbit (k : ℕ) (P : Box) : Set Box :=\n  {Q | ∃ t : Paren, t.size = k ∧ Q = eval P t}\n\n/-- At each step a fresh copy of P is multiplied on the right. -/\nnoncomputable def L4HNonlocalBoxOrbit.rightPow (P : Box) : ℕ → Box\n  | 0 => P\n  | 1 => P\n  | k + 2 => boxProd (rightPow P (k + 1)) P\n\ndef wishpool_target_prop : Prop :=\n  ∀ P : L4HNonlocalBoxOrbit.Box,\n    P ∈ convexHull ℝ {L4HNonlocalBoxOrbit.PR, L4HNonlocalBoxOrbit.SR, L4HNonlocalBoxOrbit.Ibox} →\n    3 / 4 ≤ L4HNonlocalBoxOrbit.chsh P → ∀ k : ℕ, 2 ≤ k →\n    ∀ Q ∈ L4HNonlocalBoxOrbit.orbit k P,\n      L4HNonlocalBoxOrbit.chsh Q ≤ L4HNonlocalBoxOrbit.chsh (L4HNonlocalBoxOrbit.rightPow P k)\n",
+    "state": "preparing",
+    "target_digest": "8ed1f86c6851ea895ca34077d86b3dac294ec431e25525e0e96d67927d6dd8f8"
+  },
+  "target_id": "proposition"
+}

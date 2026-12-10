@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The coordinates 0 and 1 exhaust Fin 2. The ambient table type also contains nonphysical arrays, which occur outside the quantified convex-hull and orbit conditions.",
+      "clause": "binary-boxes",
+      "conclusion": "With the fixed wiring, the paper’s closure result ensures that every full binary product of an admissible starting box remains a non-signalling probability table.",
+      "definitions": "Box is the ambient real table indexed by output bits a and b followed by input bits x and y. Equations (1)–(3) describe the probability and marginal constraints on genuine boxes.",
+      "dependencies": "Mathlib supplies Fin 2, the real numbers and the convex hull. The source uses the paper’s closure result to interpret the recursively evaluated tables as boxes.",
+      "hypotheses": "PR, SR and I are non-signalling probability tables. The real convex hull in the target enforces their linear normalization, non-negativity and marginal conditions for P.",
+      "nonvacuity": "PR is itself in the convex hull and has CHSH winning probability one. It witnesses that the target domain contains genuine admissible boxes.",
+      "quantifiers": "The four arguments are bits for each box. The target later quantifies over starting tables P in the specified convex hull and over products evaluated from those tables.",
+      "scope_and_credit": "The paper’s introduction specifies non-signalling correlations for the binary CHSH setting. Their ambient coordinate table suffices to formalize the conjecture on the stated domain.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For either value of xy exactly two outputs have the prescribed PR parity. SR assigns zero weight to the unequal outputs and I treats the four pairs equally.",
+      "clause": "reference-boxes",
+      "conclusion": "The three Lean vertices are the PR, SR and I boxes in the paper’s hull. Their winning probabilities are respectively one, three quarters and one half.",
+      "definitions": "PR gives weight one half to each output satisfying a plus b modulo two equals xy. SR is the scalar half of P0 plus P1 and Ibox is the constant one quarter table.",
+      "dependencies": "Fin 2 addition supplies the parity condition, real scalar multiplication averages the deterministic tables, and the sum in chsh measures their winning probabilities.",
+      "hypotheses": "P0 and P1 are the deterministic equal-output boxes from Eq. (4). Lean uses their pointwise convex average as the SR vertex of the starting hull.",
+      "nonvacuity": "The hull contains its vertices, and PR and SR satisfy the CHSH guard. SR attains the boundary value of three quarters used in the statement.",
+      "quantifiers": "Each vertex assigns a probability to every output pair for every possible binary input pair, with SR and I independent of the inputs.",
+      "scope_and_credit": "Equation (4) gives PR, I, P0 and P1, while the paper defines SR at the start of its Brunner–Skrzypczyk case study and lists the three scores in §2.5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When x or a1 is zero the second Alice input is zero, and the analogous product law holds for Bob. Either output XOR is addition modulo two.",
+      "clause": "fixed-wiring",
+      "conclusion": "The four sums combine conditional probabilities for the two successive boxes and select exactly the internal outputs that produce the external pair.",
+      "definitions": "The first box receives x and y. The second receives x times a1 and y times b1. The output indicators implement a1 XOR a2 and b1 XOR b2 in Fin 2.",
+      "dependencies": "Lean uses finite sums, products of two real probabilities and indicators. The paper’s Fact 3 supplies closure for deterministic wirings on non-signalling boxes.",
+      "hypotheses": "The source uses W_BS from Example 2 and Figure 3 at every node, and Eq. (7) gives the probability product and external-output conditions for this wiring.",
+      "nonvacuity": "This deterministic wiring is defined at every bit tuple and can be applied to PR and SR immediately, beginning with the single product at k equal to two.",
+      "quantifiers": "At each product node, for each external a, b, x and y, the product sum ranges independently over the four internal output bits a1, a2, b1 and b2.",
+      "scope_and_credit": "The original paper attributes the adaptive wiring to Brunner and Skrzypczyk. The order of the two boxes and the two XOR outputs agree with Figure 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For each of the three pairs with xy equal to zero the winning outputs have equal bits. For x and y both equal to one the winning output bits differ.",
+      "clause": "chsh-score",
+      "conclusion": "The real value compared on each side is the CHSH winning probability given in the paper. The direction in the target is therefore a comparison of the same score.",
+      "definitions": "The CHSH score is one fourth of the sum of winning probabilities over the four input pairs. Lean uses the same indicator through a filtered finite sum.",
+      "dependencies": "The filtered Fin 2 sum enforces exactly the parity condition in the frozen formula. The real factor one quarter converts the sum over inputs to its uniform average.",
+      "hypotheses": "For tables in the orbit the values are conditional probabilities, with inputs taken uniformly. The same function applies to the starting table in the threshold hypothesis.",
+      "nonvacuity": "The normalizing factor yields CHSH(PR) equal to one and CHSH(SR) equal to three quarters, verifying that the threshold has admissible examples.",
+      "quantifiers": "The sum ranges over all output and input bits a, b, x and y satisfying the winning rule, with all four input pairs equally weighted.",
+      "scope_and_credit": "The source also defines a separate CHSH-prime coordinate in §2.5. The objective here is the CHSH winning probability used in Theorem 13 and Conjecture 15.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At depth two a single parenthesization occurs. The equality boundary for the CHSH bound includes SR. Depths zero and one are outside the stated range.",
+      "clause": "starting-domain-and-depth",
+      "conclusion": "The comparison applies at each allowed depth for every P in this starting domain. The full orbit comparison in the conjecture uses this same starting slice.",
+      "definitions": "The paper’s A-tilde is the intersection of the real convex hull of PR, SR and I with the set where CHSH is at least three quarters.",
+      "dependencies": "The vertex tables feed the real convex hull, the CHSH function sets the threshold, and the natural-number guard matches the integer restriction.",
+      "hypotheses": "Lean requires both hull membership and the inclusive CHSH bound. The fixed W_BS multiplication is built into the orbit and right power definitions.",
+      "nonvacuity": "Take P to be PR or SR and k to be two. Both satisfy the guards and the two-leaf tree contributes a member of the orbit.",
+      "quantifiers": "For every starting table P the two guards precede universal quantification over k in the natural numbers. This covers every integer k at least two.",
+      "scope_and_credit": "Theorem 13 invokes distillation in the tilted orbit. The displayed full-orbit conjecture and the fixed archive give the comparison for all admissible P and k.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A one-leaf tree evaluates to P and the two-leaf tree evaluates to P times P. Four or more leaves allow internal splits with both subtrees larger than one.",
+      "clause": "full-orbit",
+      "conclusion": "The orbit is the set of evaluated products described in §2.1. Equal evaluations may coincide in this set while each allowed parenthesization contributes its value.",
+      "definitions": "Paren has a leaf and a binary node. The size counts leaves, eval places P at every leaf and recursively multiplies the two child values with W_BS.",
+      "dependencies": "The recursive evaluation uses the fixed boxProd operation at every internal node and the size condition implements the count of occurrences of P.",
+      "hypotheses": "Each product uses copies of the same starting P and the same fixed wiring. A node can split its leaves into any two positive counts that add to k.",
+      "nonvacuity": "A left-nested tree with k leaves is obtained by adjoining a right leaf at each step from the one-leaf tree. Thus every allowed orbit contains its proposed maximizing element.",
+      "quantifiers": "Orbit membership quantifies existentially over every ordered full binary tree with exactly k leaves, and the top-level conclusion ranges over every resulting Q.",
+      "scope_and_credit": "Section 2.1 supplies the full orbit definition. The tilted recurrence in §2.3 is the antecedent comparison class used in Theorem 13.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At depth one the value is P, and at depth two it is boxProd P P. The separate totalization at zero is outside the target’s guarded comparisons.",
+      "clause": "iterated-right-product",
+      "conclusion": "The evaluation of the left-nested tree is rightPow P k. Its membership in the full orbit gives the attainment needed for the maximum claim.",
+      "definitions": "The Lean case k plus two multiplies the previous positive power on its right by P. It evaluates the left-nested parenthesization described in the source.",
+      "dependencies": "The recurrence uses boxProd and the leaf-to-node recursion on natural depth. Its orbit membership follows from the corresponding construction of Paren trees.",
+      "hypotheses": "The same initial table P occupies every leaf. Recursion always uses the fixed Brunner–Skrzypczyk product with the accumulated value on the left.",
+      "nonvacuity": "The left-nested tree exists at every positive depth, and its size is the number of iterations counted from the base leaf.",
+      "quantifiers": "The base value is P at depth one and each successor of a positive depth appends another copy of P as a right operand.",
+      "scope_and_credit": "The paper specifies right multiplication as successive appending on the right. This specifies the same left-associated expression as the frozen target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For k equal to two the sides agree. The weak inequality also accommodates ties at other depths and includes P on the CHSH threshold boundary.",
+      "clause": "full-orbit-maximum",
+      "conclusion": "CHSH(Q) is at most CHSH(rightPow P k), so the right product is a maximizer. Non-strict order permits ties between evaluated boxes.",
+      "definitions": "Each side uses the identical normalized CHSH score. The comparison element is the recursively constructed right product at the same starting box and leaf count.",
+      "dependencies": "The comparison uses the finite-bit CHSH evaluation, convex-hull predicate, ordered binary orbit and the fixed right-power recursion in the same Lean target.",
+      "hypotheses": "The starting convex hull, inclusive score threshold, fixed wiring and minimum depth are preserved. The conjecture’s stated full-orbit maximum supplies the comparison scope.",
+      "nonvacuity": "The left-nested evaluation gives an explicit orbit member where the proposed upper bound is attained. PR and SR give explicit eligible starting boxes.",
+      "quantifiers": "Every eligible P is followed by every eligible natural k and every Q in the depth-k orbit of P. The Q binder in both language versions has that same domain.",
+      "scope_and_credit": "Botteron and coauthors posed the full-orbit maximum in Conjecture 15. TrureTuring supplies the positive proof at the pinned result declaration.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d8cf1a224c98ab5a93a339363ed0ceac865828df7400d3756b0c38cebe2600eb",
+  "repository": "lean4human/L4H-20261209-233606-3254-BotteronEtAlNonlocalBoxOrbitRightProduct",
+  "reviewer_operation": "site-review-IKtPzFaKBPwWD_ncDw2_gAjOpytbDMz2LmF20ioGzpY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I checked the complete open conjecture in §2.3 after Remark 14, its fixed wiring in §1.4 and Figure 3, the full orbit in §2.1, and the domain and CHSH score in §2.5. The frozen English manuscript and the two decoded publication translations express the same full-orbit bound as Target.lean. The left-nested tree attains the bound and every ordered binary parenthesization is represented. Theorem 13’s tilted-orbit proof and the proposed Dyck-path argument give the context of Conjecture 15. The frozen target follows its stated full-orbit maximum and the pinned TrureTuring problem record.",
+  "source_digest": "3525fbc88c057ed3b8f191886dea28dc3a8128f00487b39a7ff01f72e443959b",
+  "target_id": "proposition"
+}
